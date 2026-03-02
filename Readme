@@ -1,0 +1,4 @@
+/ pour compilier cette sae s1.01 il faut ecrire make dans le terminal et exixuter ./app
+/ pour le fichier expect il marche pas 
+/  pour les la structure de mon travaille j'ai j'ai mis 3 dossier : dossier src pour led fichier cpp , dossier hpp pour les fichier hpp ,et dossier fichier pur les 2 fichier app.conf et library.db apres la creation
+/ j'ai mis les fichier export_html.hpp et .cpp en commantaire car il ne laisse pas le programme compile

@@ -1,0 +1,99 @@
+#!/usr/bin/expect
+
+set timeout 5
+set app "./src/app"
+
+spawn $app
+
+proc print_info {msg} {
+    send_user "\n\033\[1;34m>>> TEST: $msg\033\[0m\n"
+}
+print_info "Navigation vers 'Gérer les références' -> 'Ajouter'"
+
+expect "2. Gérer les références"
+send "2\r"
+
+expect "1. Ajouter une référence"
+send "1\r"
+
+print_info "Remplissage des données du livre"
+
+# Saisie ISBN
+expect "ISBN :"
+send "978-0-00-000000-1\r"
+
+# Saisie Titre
+expect "Titre :"
+send "Le Livre de Test Automatique\r"
+
+# Saisie Langue
+expect "Langue :"
+send "Francais\r"
+
+# Saisie Auteurs (Boucle dans votre C++, on met un auteur puis ligne vide)
+expect "Auteurs (ligne vide pour finir)"
+send "Robot Testeur\r"
+# On envoie une ligne vide pour sortir de la boucle while(getline...)
+send "\r"
+
+# Saisie Description (Boucle aussi)
+expect "Description (ligne vide):"
+send "Ceci est une description générée par le script expect.\r"
+# Ligne vide pour finir
+send "\r"
+
+# Saisie Date (Format jj/mm/aaaa obligatoire selon votre fonction dateValide)
+expect "Date :"
+send "01/01/2024\r"
+
+# Saisie Genre
+expect "Genre :"
+send "Informatique\r"
+
+print_info "Livre ajouté. Retour au menu principal."
+
+# Nous sommes toujours dans le menu gestion, il faut faire "4. Retour"
+expect "4. Retour"
+send "4\r"
+
+# --- ÉTAPE 2 : VÉRIFICATION (RECHERCHE) ---
+print_info "Vérification via la recherche par titre"
+
+# De retour au menu principal
+expect "3. Chercher une référence"
+send "3\r"
+
+expect "3. Par titre"
+send "3\r"
+
+expect "Rechercher par titre:"
+send "livre de test\r"
+
+# On s'attend à voir le titre s'afficher en résultat
+expect {
+    "Le Livre de Test Automatique" {
+        send_user "\n\033\[1;32m[SUCCÈS] Le livre a été trouvé !\033\[0m\n"
+    }
+    timeout {
+        send_user "\n\033\[1;31m[ÉCHEC] Le livre n'a pas été trouvé dans les résultats.\033\[0m\n"
+        exit 1
+    }
+}
+
+# Retour au menu principal (depuis le menu recherche)
+expect "4. Retour"
+send "4\r"
+print_info "Quitter l'application"
+
+expect "6. Quitter"
+send "6\r"
+
+# Gestion de la sauvegarde (o/n)
+expect "Sauvegarder ? (o/n):"
+# On met 'n' pour ne pas polluer votre fichier library.db avec des tests, 
+# ou 'o' si vous voulez vérifier que l'écriture fichier marche.
+send "n\r" 
+
+expect eof
+
+print_info "Fin du jeu de test."
